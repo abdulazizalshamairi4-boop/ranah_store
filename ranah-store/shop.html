@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <script type="module" src="firebase-init.js"></script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>متجر رنة</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css"
+    />
+    <link rel="icon" href="img/logo-header.png" type="image/png" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <nav class="navbar">
+      <div class="logo">
+        <img src="./img/logo-header.png" alt="شعار المتجر" class="logo-img" />
+      </div>
+
+      <div class="search-bar">
+        <input type="text" placeholder="ابحث عن منتجات، ماركات..." />
+        <button type="button">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </button>
+      </div>
+
+      <ul class="nav-links">
+        <li>
+          <a href="landing.html"><i class="fa-solid fa-house"></i> الرئيسية</a>
+        </li>
+        <li>
+          <a href="shop.html" class="active"
+            ><i class="fa-solid fa-mobile-screen-button"></i> المنتجات</a
+          >
+        </li>
+        <li>
+          <a href="offers.html"
+            ><i class="fa-solid fa-tags"></i> العروض اليومية</a
+          >
+        </li>
+        <li>
+          <a href="contact.html"
+            ><i class="fa-solid fa-headset"></i> تواصل معنا</a
+          >
+        </li>
+        <li>
+          <a href="aboutus.html"
+            ><i class="fa-solid fa-info-circle"></i> عنّا</a
+          >
+        </li>
+      </ul>
+
+      <div class="user-actions">
+        <div class="user-dropdown">
+          <a
+            href="javascript:void(0)"
+            class="user-account"
+            title="تسجيل الدخول"
+          >
+            <i class="fa-solid fa-user"></i>
+            <span class="login-text">تسجيل الدخول</span>
+            <i
+              class="fa-solid fa-chevron-down"
+              style="font-size: 12px; margin-right: 5px"
+            ></i>
+          </a>
+          <div class="user-sub-drop">
+            <ul>
+              <li><a href="login.html">تسجيل الدخول</a></li>
+              <li><a href="register.html">ليس لديك حساب؟ سجل الأن</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="cart-box">
+          <i class="fa-solid fa-cart-shopping cart-icon"></i>
+          <span class="cart-count">0</span>
+        </div>
+      </div>
+    </nav>
+    <main id="shop" class="container">
+      <h2 class="main-title">أحدث المنتجات</h2>
+
+      <div class="filter-categories" id="productFilter" style="display: none;">
+        <button class="filter-box active" data-filter="all">
+          <i class="fa-solid fa-border-all"></i> الكل
+        </button>
+        <button class="filter-box" data-filter="smartphone">
+          <i class="fa-solid fa-mobile-screen-button"></i> هواتف ذكية
+        </button>
+        <button class="filter-box" data-filter="tablet">
+          <i class="fa-solid fa-tablet-screen-button"></i> تابلت
+        </button>
+        <button class="filter-box" data-filter="accessory">
+          <i class="fa-solid fa-headphones-simple"></i> إكسسوارات
+        </button>
+      </div>
+
+      <div class="products-grid" id="shopProductsGrid">
+        <div id="loadingProducts" style="text-align: center; padding: 40px; font-size: 1.2rem; grid-column: 1/-1; color: var(--primary-color);">
+            <i class="fas fa-spinner fa-spin"></i> جاري تحميل المنتجات الجديدة... ⏳
+        </div>
+      </div>
+
+      </div>
+    </main>
+
+    <footer class="main-footer">
+      <div class="footer-container">
+        <div class="footer-col">
+          <img
+            src="./img/logo-footer.png"
+            alt="شعار المتجر"
+            class="footer-logo"
+          />
+          <p class="footer-about">
+            وجهتك الأولى لأحدث التقنيات والأجهزة الذكية في الجمهورية اليمنية.
+            نحن نضمن لك الجودة، الضمان، وأفضل خدمة ما بعد البيع.
+          </p>
+          <div class="social-links">
+            <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+            <a href="#"><i class="fa-brands fa-twitter"></i></a>
+            <a href="#"><i class="fa-brands fa-instagram"></i></a>
+            <a href="#"><i class="fa-brands fa-snapchat"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h3>روابط سريعة</h3>
+          <ul>
+            <li><a href="landing.html">الرئيسية</a></li>
+            <li><a href="shop.html">المنتجات</a></li>
+            <li><a href="offers.html">العروض اليومية</a></li>
+            <li><a href="#">سياسة الخصوصية</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>الدعم الفني</h3>
+          <ul>
+            <li><a href="contact.html">مركز المساعدة</a></li>
+            <li><a href="#">تتبع طلبك</a></li>
+            <li><a href="#">طرق الدفع</a></li>
+            <li><a href="#">الاستبدال والاسترجاع</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>تواصل معنا</h3>
+          <ul class="contact-info">
+            <li>
+              <i class="fa-solid fa-location-dot"></i> اليمن، صنعاء - شارع القصر
+            </li>
+            <li><i class="fa-solid fa-phone"></i> ٦٦٦ ٥٥٥ ٩٦٧+</li>
+            <li><i class="fa-solid fa-envelope"></i> support@rannah.com</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p>جميع الحقوق محفوظة &copy; 2026 متجر رنة</p>
+      </div>
+    </footer>
+
+    <script type="module">
+      import { db, collection, getDocs, onSnapshot } from "./firebase-init.js";
+
+      async function initShop() {
+        const productFilter = document.getElementById("productFilter");
+        const shopProductsGrid = document.getElementById("shopProductsGrid");
+
+        try {
+          // Fetch custom categories and products concurrently from Firestore
+          const [querySnapshotCategories, querySnapshotProducts] = await Promise.all([
+            getDocs(collection(db, "categories")),
+            getDocs(collection(db, "products"))
+          ]);
+
+          querySnapshotCategories.forEach((docSnap) => {
+            const cat = docSnap.data();
+            if (productFilter) {
+              const btn = document.createElement("button");
+              btn.className = "filter-box";
+              btn.setAttribute("data-filter", cat.id);
+              btn.innerHTML = `<i class="fa-solid fa-layer-group"></i> ${cat.name}`;
+              productFilter.appendChild(btn);
+            }
+          });
+
+          // Keep compatibility with older localstorage categories
+          const customCategories = JSON.parse(
+            localStorage.getItem("customCategories") || "[]",
+          );
+          customCategories.forEach((cat) => {
+            if (productFilter) {
+              // avoid duplicate
+              if (!productFilter.querySelector(`[data-filter="${cat.id}"]`)) {
+                const btn = document.createElement("button");
+                btn.className = "filter-box";
+                btn.setAttribute("data-filter", cat.id);
+                btn.innerHTML = `<i class="fa-solid fa-layer-group"></i> ${cat.name}`;
+                productFilter.appendChild(btn);
+              }
+            }
+          });
+
+          let displayedCount = 0;
+          querySnapshotProducts.forEach((docSnap) => {
+            const product = docSnap.data();
+            // Skip products that are on offer
+            if (product.hasOffer === true) {
+              return;
+            }
+            displayedCount++;
+            if (shopProductsGrid) {
+              const article = document.createElement("article");
+              article.className = "product-card custom-db-product";
+              article.setAttribute("data-category", product.category);
+              article.innerHTML = `
+                            <div class="product-img">
+                                <img src="${product.image}" alt="${product.name}">
+                            </div>
+                            <div class="product-rating">
+                                <span class="stars">★★★★★</span>
+                                <span class="rating-text" style="visibility: hidden;">(بدون تقييم)</span>
+                            </div>
+                            <h3>${product.name}</h3>
+                            <div class="price-box">
+                                <span class="new-price-orange">${product.price} ريال</span>
+                            </div>
+                            <p class="product-desc">${product.description || "منتج مضاف حديثاً"}</p>
+                            <button class="buy-btn"><i class="fas fa-cart-plus"></i> أضف إلى السلة</button>
+                        `;
+              shopProductsGrid.insertBefore(
+                article,
+                shopProductsGrid.firstChild,
+              );
+            }
+          });
+
+          // Show filter and remove loading spinner from shopProductsGrid AFTER both are fetched and rendered
+          if (productFilter) {
+            productFilter.style.display = "flex";
+          }
+          const loadingSpinner = document.getElementById("loadingProducts");
+          if (loadingSpinner) {
+            loadingSpinner.remove();
+          }
+
+          if (displayedCount === 0) {
+            if (shopProductsGrid) {
+              const emptyMsg = document.createElement("div");
+              emptyMsg.style.textAlign = "center";
+              emptyMsg.style.padding = "40px";
+              emptyMsg.style.fontSize = "1.2rem";
+              emptyMsg.style.gridColumn = "1/-1";
+              emptyMsg.style.color = "#7f8c8d";
+              emptyMsg.innerHTML = "لا توجد منتجات عادية حالياً بـ قاعدة البيانات. ✨";
+              shopProductsGrid.appendChild(emptyMsg);
+            }
+          }
+
+          // Inject wishlist icons for dynamically added custom products if function exists
+          if (window.initWishlistIcons) {
+            window.initWishlistIcons();
+          }
+
+          // If updateCategoryVisibility exists globally, call it
+          if (window.updateCategoryVisibility) {
+            window.updateCategoryVisibility();
+          }
+        } catch (error) {
+          console.error("Error loading data from Firestore", error);
+          if (productFilter) {
+            productFilter.style.display = "flex";
+          }
+          const loadingSpinner = document.getElementById("loadingProducts");
+          if (loadingSpinner) {
+            loadingSpinner.remove();
+          }
+          if (window.updateCategoryVisibility) {
+            window.updateCategoryVisibility();
+          }
+        }
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initShop);
+      } else {
+        initShop();
+      }
+    </script>
+    <script type="module" src="script.js"></script>
+  </body>
+</html>

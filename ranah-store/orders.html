@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <script type="module" src="firebase-init.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>طلباتي | متجر رنة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="icon" href="img/logo-header.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .orders-page {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .orders-page h2 {
+            margin-bottom: 25px;
+            color: var(--primary-color);
+        }
+        .order-card {
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .order-header p { margin: 0; }
+        .order-status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+        .status-new { background-color: #e2e3e5; color: #383d41; }
+        .status-processing { background-color: #fff3cd; color: #856404; }
+        .status-shipped { background-color: #cce5ff; color: #004085; }
+        .status-completed { background-color: #d4edda; color: #155724; }
+        .status-cancelled { background-color: #f8d7da; color: #721c24; }
+        .order-items { margin-bottom: 15px; }
+        .order-item-row {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        .order-item-row img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+        .empty-orders {
+            text-align: center;
+            padding: 40px;
+            color: #777;
+        }
+    </style>
+</head>
+<body>
+    <header>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="./img/logo-header.png" alt="شعار المتجر" class="logo-img">
+        </div>
+        <div class="user-actions">
+            <div class="user-dropdown">
+                <a href="javascript:void(0)" class="user-account" title="تسجيل الدخول">
+                    <i class="fa-solid fa-user"></i>
+                    <span class="login-text">تسجيل الدخول</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 12px; margin-right: 5px;"></i>
+                </a>
+                <div class="user-sub-drop"></div>
+            </div>
+            <div class="cart-box">
+                <i class="fa-solid fa-cart-shopping cart-icon"></i>
+                <span class="cart-count">0</span>
+            </div>
+        </div>
+    </nav>
+    </header>
+
+    <main class="container">
+        <section class="orders-page" id="userOrdersContainer">
+            <div style="text-align: right; margin-bottom: 20px;">
+                <button onclick="history.back()" class="action-btn-custom">
+                    <i class="fa-solid fa-arrow-right"></i> العودة
+                </button>
+            </div>
+            <h2>طلباتي السابقة</h2>
+            <div id="ordersList">
+                <p>جاري التحميل...</p>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const ordersList = document.getElementById('ordersList');
+            const loadMyOrders = async () => {
+                let myOrders = [];
+                try {
+                    await new Promise(r => setTimeout(r, 500));
+                    
+                    if (window.firestore && window.firebaseDb) {
+                        const { collection, getDocs } = window.firestore;
+                        const querySnapshot = await getDocs(collection(window.firebaseDb, "orders"));
+                        querySnapshot.forEach((doc) => {
+                            const data = doc.data();
+                            if (data.customer && data.customer.email === currentUser.email) {
+                                myOrders.push(data);
+                            }
+                        });
+                        myOrders.sort((a,b) => new Date(b.date) - new Date(a.date));
+                    } else {
+                        throw new Error("Firebase not ready");
+                    }
+                } catch(err) {
+                    console.error("Firebase fetch failed, falling back", err);
+                    const allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+                    myOrders = allOrders.filter(o => o.customer && o.customer.email === currentUser.email).reverse();
+                }
+
+                if (myOrders.length === 0) {
+                    ordersList.innerHTML = '<div class="empty-orders"><i class="fa-solid fa-box-open fa-3x" style="margin-bottom:15px; color:#ddd"></i><p>لا توجد لديك طلبات سابقة.</p><a href="shop.html" class="btn" style="display:inline-block; margin-top:15px;">تصفح المنتجات</a></div>';
+                    return;
+                }
+
+                const statusNames = {
+                    'new': 'طلب جديد',
+                    'processing': 'قيد التجهيز',
+                    'shipped': 'جاري التوصيل',
+                    'completed': 'مكتمل',
+                    'cancelled': 'ملغي'
+                };
+
+                ordersList.innerHTML = '';
+                myOrders.forEach(order => {
+                    let itemsHTML = '';
+                    if(order.items && order.items.length > 0) {
+                        order.items.forEach(item => {
+                            itemsHTML += `
+                                <div class="order-item-row">
+                                    <img src="${item.imgSrc || 'img/placeholder.png'}" alt="${item.name}" onerror="this.src='img/placeholder.png'">
+                                    <div>
+                                        <strong>${item.name}</strong><br>
+                                        <small>الكمية: ${item.quantity || 1} | السعر: ${item.price} ريال</small>
+                                    </div>
+                                </div>
+                            `;
+                        });
+                    }
+
+                    ordersList.innerHTML += `
+                        <div class="order-card">
+                            <div class="order-header">
+                                <div>
+                                    <p><strong>رقم الطلب:</strong> ${order.id}</p>
+                                    <p><small>التاريخ: ${order.date}</small></p>
+                                </div>
+                                <div>
+                                    <span class="order-status status-${order.status || 'new'}">${statusNames[order.status] || 'جديد'}</span>
+                                </div>
+                            </div>
+                            <div class="order-items">
+                                ${itemsHTML}
+                            </div>
+                            <div style="text-align:left; border-top: 1px solid #eee; padding-top:10px;">
+                                <strong>الإجمالي: ${order.total} ريال</strong>
+                            </div>
+                        </div>
+                    `;
+                });
+            };
+            loadMyOrders();
+        });
+    </script>
+</body>
+</html>

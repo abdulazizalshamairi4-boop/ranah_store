@@ -1,0 +1,76 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the application.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Product": {
+      "title": "Product",
+      "description": "A product for sale in the store.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number"
+        }
+      }
+    },
+    "Order": {
+      "title": "Order",
+      "description": "A customer order.",
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string"
+        }
+      }
+    },
+    "Feedback": {
+      "title": "Feedback",
+      "description": "Customer feedback or support message.",
+      "type": "object",
+      "properties": {
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "firestore": {
+    "users/{userId}": {
+      "schema": "User",
+      "description": "Stores user profiles."
+    },
+    "products/{productId}": {
+      "schema": "Product",
+      "description": "Stores products."
+    },
+    "orders/{orderId}": {
+      "schema": "Order",
+      "description": "Stores customer orders."
+    },
+    "customerFeedback/{feedbackId}": {
+      "schema": "Feedback",
+      "description": "Stores feedback."
+    },
+    "customerSupport/{supportId}": {
+      "schema": "Feedback",
+      "description": "Stores support issues."
+    },
+    "settings/{settingId}": {
+      "schema": "Feedback",
+      "description": "Stores settings."
+    }
+  }
+}

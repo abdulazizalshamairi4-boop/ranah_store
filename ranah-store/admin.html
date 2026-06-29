@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <script type="module" src="firebase-init.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - رنة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+    <script>
+        const currUserAuth = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currUserAuth || (currUserAuth.role !== 'admin' && currUserAuth.role !== 'supervisor')) {
+            window.location.href = 'login.html';
+        }
+    </script>
+    <div class="admin-container">
+        <!-- Sidebar Overlay (Mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <button class="close-sidebar-btn" id="closeSidebarBtn" style="display: none;"><i class="fa-solid fa-xmark"></i></button>
+            <div class="sidebar-header">
+                <img src="img/logo-header.png" alt="شعار رنة" class="logo">
+                <h2>لوحة التحكم</h2>
+            </div>
+            <ul class="sidebar-menu">
+                <li class="active" data-target="dashboard"><i class="fa-solid fa-chart-line"></i> الرئيسية</li>
+                <li data-target="products"><i class="fa-solid fa-box-open"></i> إدارة المنتجات</li>
+                <li data-target="orders" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div><i class="fa-solid fa-shopping-cart"></i> الطلبات</div>
+                    <span class="badge" id="badge-orders" style="display:none;">0</span>
+                </li>
+                <li data-target="users" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div><i class="fa-solid fa-users"></i> المستخدمين</div>
+                    <span class="badge" id="badge-users" style="display:none;">0</span>
+                </li>
+                <li data-target="feedback" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div><i class="fa-solid fa-comments"></i> آراء العملاء</div>
+                    <span class="badge" id="badge-feedback" style="display:none;">0</span>
+                </li>
+                <li data-target="support" style="display: flex; justify-content: space-between; align-items: center;">
+                    <div><i class="fa-solid fa-headset"></i> الدعم الفني</div>
+                    <span class="badge" id="badge-support" style="display:none;">0</span>
+                </li>
+                <li data-target="settings"><i class="fa-solid fa-cog"></i> الإعدادات</li>
+                <li><a href="index.html" style="color: inherit; text-decoration: none; display: block; width: 100%;"><i class="fa-solid fa-arrow-right-from-bracket"></i> العودة للمتجر</a></li>
+            </ul>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="menu-toggle"><i class="fa-solid fa-bars"></i></div>
+                <div style="display: flex; gap: 15px; align-items: center;">
+                    <button id="refreshAdminData" class="action-btn-custom" style="padding: 8px 15px; font-size: 0.9em; border:none; cursor:pointer;"><i class="fa-solid fa-rotate-right"></i> تحديث البيانات</button>
+                    <a href="index.html" class="action-btn-custom" style="padding: 8px 15px; font-size: 0.9em; text-decoration: none;"><i class="fa-solid fa-store"></i> تصفح المتجر</a>
+                    <div class="user-info">
+                        <span>مرحباً، مدير النظام</span>
+                        <div class="avatar"><i class="fa-solid fa-user-circle"></i></div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Sections -->
+            <section id="dashboard" class="admin-section active">
+                <h2 class="section-title">نظرة عامة</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-money-bill-wave"></i></div>
+                        <div class="stat-details">
+                            <h3>المبيعات</h3>
+                            <p>25,400 ريال</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-shopping-bag"></i></div>
+                        <div class="stat-details">
+                            <h3>الطلبات</h3>
+                            <p>128</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-box"></i></div>
+                        <div class="stat-details">
+                            <h3>المنتجات</h3>
+                            <p>45</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-details">
+                            <h3>العملاء</h3>
+                            <p>890</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-orders-simple">
+                    <h2 class="section-title">أحدث الطلبات</h2>
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>رقم الطلب</th>
+                                <th>العميل</th>
+                                <th>التاريخ</th>
+                                <th>المبلغ</th>
+                                <th>الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#ORD-1001</td>
+                                <td>أحمد محمد</td>
+                                <td>2024-05-12</td>
+                                <td>5099 ريال</td>
+                                <td><span class="status-badge status-pending">قيد المعالجة</span></td>
+                            </tr>
+                            <tr>
+                                <td>#ORD-1002</td>
+                                <td>سارة خالد</td>
+                                <td>2024-05-11</td>
+                                <td>4199 ريال</td>
+                                <td><span class="status-badge status-completed">مكتمل</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="products" class="admin-section">
+                <div class="section-header-flex">
+                    <h2 class="section-title">إدارة المنتجات</h2>
+                    <button class="btn-add"><i class="fa-solid fa-plus"></i> إضافة منتج جديد</button>
+                </div>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>الاسم</th>
+                            <th>السعر</th>
+                            <th>الكمية</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminProductsList">
+                        <tr>
+                            <td><img src="img/samsung 26 ultra.jpg" alt="سامسونج" class="admin-prod-img"></td>
+                            <td>سامسونج ٢٦ ألترا</td>
+                            <td>5099 ريال</td>
+                            <td>12</td>
+                            <td>
+                                <button class="btn-icon edit"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn-icon delete"><i class="fa-solid fa-trash"></i></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><img src="img/iphone 17 pro.jpg" alt="آيفون" class="admin-prod-img"></td>
+                            <td>آيفون ١٧ برو</td>
+                            <td>4199 ريال</td>
+                            <td>8</td>
+                            <td>
+                                <button class="btn-icon edit"><i class="fa-solid fa-pen"></i></button>
+                                <button class="btn-icon delete"><i class="fa-solid fa-trash"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="orders" class="admin-section">
+                <h2 class="section-title">جميع الطلبات</h2>
+                
+                <!-- Quick Filtering and Search -->
+                <div class="orders-filters" style="margin-bottom: 20px; display: flex; gap: 15px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+                    <div class="filter-tabs" style="display: flex; gap: 10px; overflow-x: auto; padding-bottom: 5px;">
+                        <button class="btn-filter active" data-filter="all" style="padding: 8px 15px; border: none; border-radius: 8px; background: var(--primary-color); color: white; cursor: pointer;">الكل</button>
+                        <button class="btn-filter" data-filter="new" style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer;">طلب جديد</button>
+                        <button class="btn-filter" data-filter="processing" style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer;">قيد التجهيز</button>
+                        <button class="btn-filter" data-filter="shipped" style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer;">جاري التوصيل</button>
+                        <button class="btn-filter" data-filter="completed" style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer;">مكتمل</button>
+                        <button class="btn-filter" data-filter="cancelled" style="padding: 8px 15px; border: 1px solid #ddd; border-radius: 8px; background: white; cursor: pointer;">ملغي</button>
+                    </div>
+                    <div class="search-box" style="flex: 1; min-width: 250px; max-width: 400px;">
+                        <input type="text" id="orderSearch" placeholder="بحث برقم الطلب أو اسم العميل..." style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #ddd; font-family: 'Cairo', sans-serif;">
+                    </div>
+                </div>
+
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>رقم الطلب</th>
+                            <th>العميل</th>
+                            <th>التاريخ</th>
+                            <th>المبلغ</th>
+                            <th>الحالة</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminOrdersList">
+                        <!-- Orders will be injected dynamically -->
+                    </tbody>
+                </table>
+            </section>
+            
+            <section id="users" class="admin-section">
+                <h2 class="section-title">المستخدمين</h2>
+                <div class="table-container">
+                    <table class="admin-table">
+                        <thead>
+                            <tr>
+                                <th>الاسم</th>
+                                <th>البريد الإلكتروني</th>
+                                <th>المدينة</th>
+                                <th>الفرع</th>
+                                <th>الصلاحية</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- Users will be injected dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+            
+            <section id="feedback" class="admin-section">
+                <h2 class="section-title">آراء العملاء</h2>
+                <div id="feedbackContainer" class="messages-container">
+                    <p class="empty-msg">لا توجد رسائل حالياً.</p>
+                </div>
+            </section>
+            
+            <section id="support" class="admin-section">
+                <h2 class="section-title">الدعم الفني</h2>
+                <div id="supportContainer" class="messages-container">
+                    <p class="empty-msg">لا توجد رسائل حالياً.</p>
+                </div>
+            </section>
+            
+            <section id="settings" class="admin-section">
+                <h2 class="section-title">إعدادات ونقل صلاحية الإدارة العامة</h2>
+                <div style="background: #fff; padding: 25px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); max-width: 500px;">
+                    
+                    <!-- الخطوة الأولى: التحقق من كلمة المرور الحالية -->
+                    <div id="verificationStep" style="margin-bottom: 20px;">
+                        <h3 style="font-size: 1.1rem; margin-bottom: 12px; color: var(--text-color-main); border-bottom: 2px solid #f1f1f1; padding-bottom: 8px;">
+                            <i class="fa-solid fa-lock" style="color: var(--primary-color);"></i> الخطوة الأولى: التحقق من هويتك كمدير عام محمي
+                        </h3>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <label style="font-weight: bold; font-size: 0.9rem;">أدخل كلمة المرور الحالية لحسابك لتتمكن من التعديل:</label>
+                            <div style="display: flex; gap: 10px;">
+                                <input type="password" id="currentAdminPass" placeholder="كلمة المرور الحالية" required style="flex: 1; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family:'Cairo', sans-serif;">
+                                <button type="button" id="verifyPassBtn" style="background: var(--text-color-main); color: #fff; padding: 12px 20px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family:'Cairo', sans-serif;">تحقق</button>
+                            </div>
+                            <p id="verifyPassStatus" style="font-size: 0.85rem; margin: 5px 0 0 0; display: none; font-weight: bold;"></p>
+                        </div>
+                    </div>
+
+                    <!-- الخطوة الثانية: نقل الملكية للمدير الجديد -->
+                    <div id="transferSettingsStep" style="display: none; opacity: 1; transition: opacity 0.5s ease-in;">
+                        <h3 style="font-size: 1.1rem; margin-bottom: 15px; color: #27ae60; border-bottom: 2px solid #e8f8f5; padding-bottom: 8px;">
+                            <i class="fa-solid fa-circle-check"></i> الخطوة الثانية: تعيين بيانات المدير العام الجديد
+                        </h3>
+                        <form id="adminSettingsForm" style="display:flex; flex-direction:column; gap:15px;">
+                            <div>
+                                <label style="display:block; margin-bottom:8px; font-weight:bold;">البريد الإلكتروني للعميل المراد ترقيته كمدير عام محمي:</label>
+                                <input type="email" id="newAdminEmail" required style="width:100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family:'Cairo', sans-serif;" placeholder="مثال: user@example.com">
+                            </div>
+                            <div>
+                                <label style="display:block; margin-bottom:8px; font-weight:bold;">حساب كلمة المرور لتسجيله (اختياري/فارغ):</label>
+                                <input type="password" id="newAdminPass" style="width:100%; padding: 12px; border: 1px solid #ddd; border-radius: 8px; font-family:'Cairo', sans-serif;" placeholder="كلمة المرور فارغة (اكتب كلمة مرور جديدة فقط إذا أردت تحديثها)">
+                            </div>
+                            <button type="submit" style="background: var(--primary-color); color: #fff; padding: 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-family:'Cairo', sans-serif; font-size: 1.1rem; transition: background 0.3s;">
+                                <i class="fa-solid fa-shield-halved"></i> حفظ وتعيين كمدير عام محمي
+                            </button>
+                        </form>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Add Product Modal -->
+    <div id="addProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>إضافة منتج جديد</h2>
+                <span class="close-modal"><i class="fa-solid fa-xmark"></i></span>
+            </div>
+            <form id="addProductForm">
+                <div class="form-group">
+                    <label>اسم المنتج</label>
+                    <input type="text" id="prodName" placeholder="مثال: سماعة أبل الاصلية" required>
+                </div>
+                <div class="form-group">
+                    <label id="lblProdPrice">السعر (ريال)</label>
+                    <input type="number" id="prodPrice" placeholder="مثال: 250" required>
+                </div>
+                <div class="form-group">
+                    <label>الكمية المتوفرة</label>
+                    <input type="number" id="prodQuantity" placeholder="الكمية المتوفرة" required min="1">
+                </div>
+                <div class="form-group">
+                    <label>وصف المنتج</label>
+                    <textarea id="prodDescription" placeholder="مثال: سماعة لاسلكية عازلة للضوضاء وبجودة صوت فائقة ومحيطية..." style="height: 100px; resize: vertical;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>صورة المنتج</label>
+                    <div class="file-upload-wrapper">
+                        <label class="file-upload-btn">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> اختر صورة المنتج
+                            <input type="file" id="prodImage" accept="image/*" required style="display: none;">
+                        </label>
+                        <span id="fileName" class="file-name">لم يتم اختيار أي صورة</span>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>التصنيف</label>
+                    <select id="prodCategory" required>
+                        <option value="">-- اختر التصنيف --</option>
+                        <!-- Dynamic categories will be injected here -->
+                        <option value="smartphone">هواتف ذكية</option>
+                        <option value="tablet">تابلت</option>
+                        <option value="accessory">إكسسوارات</option>
+                        <option value="new_category" style="font-weight: bold; color: var(--primary-color);">+ إضافة تصنيف جديد</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display: flex; gap: 20px; align-items: center; margin-bottom: 15px; flex-wrap: wrap;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: bold; font-size: 0.95rem;">
+                        <input type="checkbox" id="prodIsFeatured" style="width: auto; height: auto; cursor: pointer; transform: scale(1.1);">
+                        عرض في الصفحة الرئيسية (مميز)
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: bold; font-size: 0.95rem;">
+                        <input type="checkbox" id="prodHasOffer" style="width: auto; height: auto; cursor: pointer; transform: scale(1.1);">
+                        إضافة إلى صفحة العروض
+                    </label>
+                </div>
+                <div class="form-group" id="prodOldPriceGroup" style="display: none;">
+                    <label>السعر القديم قبل الخصم (ريال)</label>
+                    <input type="number" id="prodOldPrice" placeholder="مثال: 300">
+                </div>
+                <div class="form-group" id="newCategoryGroup" style="display: none; background: #fff8f3; padding: 15px; border-radius: 8px; border: 1px dashed var(--primary-color);">
+                    <label>اسم التصنيف الجديد (يعرض للمستخدم)</label>
+                    <input type="text" id="newCategoryName" placeholder="مثال: ساعات ذكية">
+                    <label style="margin-top: 15px;">معرف التصنيف (إنجليزي، يستخدم للبرمجة)</label>
+                    <input type="text" id="newCategoryId" placeholder="مثال: smartwatch" dir="ltr">
+                </div>
+                <button type="submit" class="btn-submit">حفظ وإضافة المنتج</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Product Modal -->
+    <div id="editProductModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>تعديل المنتج</h2>
+                <span class="close-edit-modal"><i class="fa-solid fa-xmark"></i></span>
+            </div>
+            <form id="editProductForm">
+                <input type="hidden" id="editOriginalName">
+                <div class="form-group">
+                    <label>اسم المنتج</label>
+                    <input type="text" id="editProdName" placeholder="مثال: سماعة أبل الاصلية" required>
+                </div>
+                <div class="form-group">
+                    <label id="lblEditProdPrice">السعر (ريال)</label>
+                    <input type="number" id="editProdPrice" placeholder="مثال: 250" required>
+                </div>
+                <div class="form-group">
+                    <label>الكمية المتوفرة</label>
+                    <input type="number" id="editProdQuantity" placeholder="الكمية المتوفرة" required min="0">
+                </div>
+                <div class="form-group">
+                    <label>وصف المنتج</label>
+                    <textarea id="editProdDescription" placeholder="مثال: سماعة لاسلكية عازلة للضوضاء وبجودة صوت فائقة ومحيطية..." style="height: 100px; resize: vertical;"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>صورة المنتج (اختياري)</label>
+                    <div class="file-upload-wrapper">
+                        <label class="file-upload-btn">
+                            <i class="fa-solid fa-cloud-arrow-up"></i> اختر صورة لتغييرها
+                            <input type="file" id="editProdImage" accept="image/*" style="display: none;">
+                        </label>
+                        <span id="editFileName" class="file-name">لم يتم اختيار أي صورة</span>
+                        <img id="editImagePreview" src="" style="max-height: 80px; object-fit: contain; display: none; margin-top: 10px; border-radius: 5px;">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>التصنيف</label>
+                    <select id="editProdCategory" required>
+                        <option value="">-- اختر التصنيف --</option>
+                        <option value="smartphone">هواتف ذكية</option>
+                        <option value="tablet">تابلت</option>
+                        <option value="accessory">إكسسوارات</option>
+                    </select>
+                </div>
+                <div class="form-group" style="display: flex; gap: 20px; align-items: center; margin-bottom: 15px; flex-wrap: wrap;">
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: bold; font-size: 0.95rem;">
+                        <input type="checkbox" id="editProdIsFeatured" style="width: auto; height: auto; cursor: pointer; transform: scale(1.1);">
+                        عرض في الصفحة الرئيسية (مميز)
+                    </label>
+                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: bold; font-size: 0.95rem;">
+                        <input type="checkbox" id="editProdHasOffer" style="width: auto; height: auto; cursor: pointer; transform: scale(1.1);">
+                        إضافة إلى صفحة العروض
+                    </label>
+                </div>
+                <div class="form-group" id="editProdOldPriceGroup" style="display: none;">
+                    <label>السعر القديم قبل الخصم (ريال)</label>
+                    <input type="number" id="editProdOldPrice" placeholder="مثال: 300">
+                </div>
+                <button type="submit" class="btn-submit">حفظ التعديلات</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Order Details Modal -->
+    <div id="orderDetailsModal" class="modal">
+        <div class="modal-content" style="max-width: 600px;">
+            <div class="modal-header">
+                <h2>تفاصيل الطلب</h2>
+                <span class="close-order-modal"><i class="fa-solid fa-xmark"></i></span>
+            </div>
+            <div class="order-details-body" style="padding: 10px 0;">
+                <div style="background: #f9f9f9; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                    <h3 style="margin-bottom: 10px; color: var(--primary-color);">بيانات العميل</h3>
+                    <p><strong>الاسم:</strong> <span id="modalCustomerName"></span></p>
+                    <p><strong>رقم الهاتف:</strong> <span id="modalCustomerPhone" dir="ltr"></span></p>
+                    <p><strong>العنوان:</strong> <span id="modalCustomerAddress"></span></p>
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 10px; color: var(--primary-color);">المنتجات المطلوبة</h3>
+                    <table class="admin-table" style="font-size: 0.9em;">
+                        <thead>
+                            <tr>
+                                <th>المنتج</th>
+                                <th>الكمية</th>
+                                <th>السعر</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modalOrderItems">
+                            <!-- Items go here -->
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <th colspan="2" style="text-align: left;">الإجمالي:</th>
+                                <th id="modalOrderTotal"></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="admin.js"></script>
+</body>
+</html>

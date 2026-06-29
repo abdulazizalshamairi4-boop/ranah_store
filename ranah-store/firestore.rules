@@ -1,0 +1,82 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper to identify the Super Admin dynamically
+    function isSuperAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'abdulazizalshamairi4@gmail.com' ||
+        (exists(/databases/$(database)/documents/settings/admin_config) && 
+         get(/databases/$(database)/documents/settings/admin_config).data.superAdminEmail == request.auth.token.email)
+      );
+    }
+
+    // Helper to identify both Super Admins and promoted Admins
+    function isAdmin() {
+      return request.auth != null && (
+        request.auth.token.email == 'abdulazizalshamairi4@gmail.com' ||
+        (exists(/databases/$(database)/documents/settings/admin_config) && 
+         get(/databases/$(database)/documents/settings/admin_config).data.superAdminEmail == request.auth.token.email) ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin')
+      );
+    }
+
+    // Settings Collection Rule (Contains Dynamic Super Admin settings)
+    match /settings/{settingId} {
+      allow read: if true; // Allow anyone to read settings config to resolve the superAdminEmail
+      allow write: if request.auth != null && request.auth.token.email == 'abdulazizalshamairi4@gmail.com'; // Only the absolute master can change admin settings
+    }
+
+    // Users Collection Rule
+    match /users/{userId} {
+      allow read: if request.auth != null && (request.auth.uid == userId || isAdmin());
+      allow write: if request.auth != null && (
+        isAdmin() || 
+        (request.auth.uid == userId && (
+          // Standard security: prevent standard users from promoting themselves to admin
+          (!request.resource.data.keys().hasAll(['role']) || request.resource.data.role != 'admin')
+        ))
+      );
+    }
+
+    // Categories Collection Rule
+    match /categories/{categoryId} {
+      allow read: if true; // Public viewable
+      allow write: if isAdmin(); // Editable by any admin
+    }
+
+    // Products Collection Rule
+    match /products/{productId} {
+      allow read: if true; // Public viewable
+      allow write: if isAdmin(); // Editable by any admin
+    }
+
+    // Orders Collection Rule
+    match /orders/{orderId} {
+      allow read: if request.auth != null && (
+        isAdmin() || 
+        resource.data.userId == request.auth.uid
+      );
+      allow write: if request.auth != null && (
+        isAdmin() || 
+        (resource == null && request.resource.data.userId == request.auth.uid) || // Creation
+        (resource != null && resource.data.userId == request.auth.uid) // Modification
+      );
+    }
+
+    // Customer Feedback Rule
+    match /customerFeedback/{feedbackId} {
+      allow read: if isAdmin();
+      allow create: if true; // Public feedback submissions
+      allow update, delete: if isAdmin();
+    }
+
+    // Customer Support Rule
+    match /customerSupport/{supportId} {
+      allow read: if isAdmin();
+      allow create: if true; // Public support requests
+      allow update, delete: if isAdmin();
+    }
+  }
+}

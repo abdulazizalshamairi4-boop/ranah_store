@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <script type="module" src="firebase-init.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مفضلتي | متجر رنة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="icon" href="img/logo-header.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .wishlist-page {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .wishlist-page h2 {
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            text-align: right;
+        }
+        .empty-wishlist {
+            text-align: center;
+            padding: 50px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            color: #777;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            padding: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <header>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="./img/logo-header.png" alt="شعار المتجر" class="logo-img">
+        </div>
+        <div class="user-actions">
+            <div class="user-dropdown">
+                <a href="javascript:void(0)" class="user-account" title="تسجيل الدخول">
+                    <i class="fa-solid fa-user"></i>
+                    <span class="login-text">تسجيل الدخول</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 12px; margin-right: 5px;"></i>
+                </a>
+                <div class="user-sub-drop"></div>
+            </div>
+            <div class="cart-box">
+                <i class="fa-solid fa-cart-shopping cart-icon"></i>
+                <span class="cart-count">0</span>
+            </div>
+        </div>
+    </nav>
+    </header>
+
+    <main class="container">
+        <section class="wishlist-page">
+            <div style="text-align: right; margin-bottom: 20px;">
+                <button onclick="history.back()" class="action-btn-custom">
+                    <i class="fa-solid fa-arrow-right"></i> العودة
+                </button>
+            </div>
+            <h2>قائمة مفضلتي <i class="fa-solid fa-heart" style="color: #e74c3c;"></i></h2>
+            <div id="wishlistGrid" class="grid-container">
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const wishlistGrid = document.getElementById('wishlistGrid');
+            const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+            
+            if (wishlist.length === 0) {
+                wishlistGrid.innerHTML = '<div class="empty-wishlist" style="grid-column: 1 / -1;"><i class="fa-regular fa-heart fa-4x" style="margin-bottom:15px; color:#ddd"></i><p>قائمة المفضلة الخاصة بك فارغة.</p><a href="shop.html" class="btn" style="display:inline-block; margin-top:15px;">استكشف المنتجات</a></div>';
+                return;
+            }
+
+            wishlistGrid.innerHTML = '';
+            wishlist.forEach((item, idx) => {
+                const article = document.createElement('article');
+                article.className = 'product-card';
+                article.style.position = 'relative';
+                
+                article.innerHTML = `
+                    <div class="product-img">
+                        <img src="${item.imgSrc}" alt="${item.name}">
+                    </div>
+                    <div class="product-rating">
+                        <span class="stars">★★★★★</span>
+                    </div>
+                    <h3>${item.name}</h3>
+                    <div class="price-box">
+                        <span class="new-price-orange">${item.price} ريال</span>
+                    </div>
+                    <p class="product-desc">منتج في المفضلة</p>
+                    <button class="buy-btn"><i class="fas fa-cart-plus"></i> أضف إلى السلة</button>
+                    <button class="wishlist-btn" style="position: absolute; top: 10px; left: 10px; background: white; border: none; border-radius: 50%; width: 35px; height: 35px; cursor: pointer; box-shadow: rgba(0, 0, 0, 0.1) 0px 2px 5px; z-index: 10; display: flex; align-items: center; justify-content: center; color: rgb(231, 76, 60);">
+                        <i class="fa-solid fa-heart"></i>
+                    </button>
+                `;
+                
+                // Add click handler to dynamically remove from wishlist
+                const heartBtn = article.querySelector('.wishlist-btn');
+                heartBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    e.preventDefault();
+                    
+                    // Remove item from localStorage
+                    let currentWishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+                    currentWishlist = currentWishlist.filter(w => w.name !== item.name);
+                    localStorage.setItem('wishlist', JSON.stringify(currentWishlist));
+                    
+                    // Nice fade & scale transition
+                    article.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                    article.style.opacity = '0';
+                    article.style.transform = 'scale(0.9)';
+                    setTimeout(() => {
+                        article.remove();
+                        // If no more items, show empty message
+                        if (wishlistGrid.children.length === 0) {
+                            wishlistGrid.innerHTML = '<div class="empty-wishlist" style="grid-column: 1 / -1;"><i class="fa-regular fa-heart fa-4x" style="margin-bottom:15px; color:#ddd"></i><p>قائمة المفضلة الخاصة بك فارغة.</p><a href="shop.html" class="btn" style="display:inline-block; margin-top:15px;">استكشف المنتجات</a></div>';
+                        }
+                    }, 400);
+                });
+
+                wishlistGrid.appendChild(article);
+            });
+        });
+    </script>
+</body>
+</html>

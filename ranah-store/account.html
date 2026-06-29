@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <script type="module" src="firebase-init.js"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حسابي | متجر رنة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="icon" href="img/logo-header.png" type="image/png">
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .account-page {
+            max-width: 600px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .account-page h2 {
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            text-align: center;
+        }
+        .account-info {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <header>
+    <nav class="navbar">
+        <div class="logo">
+            <img src="./img/logo-header.png" alt="شعار المتجر" class="logo-img">
+        </div>
+        <ul class="nav-links">
+            <li><a href="landing.html"><i class="fa-solid fa-house"></i> الرئيسية</a></li>
+            <li><a href="shop.html"><i class="fa-solid fa-mobile-screen-button"></i> المنتجات</a></li>
+        </ul>
+        <div class="user-actions">
+            <div class="user-dropdown">
+                <a href="javascript:void(0)" class="user-account">
+                    <i class="fa-solid fa-user"></i>
+                    <span class="login-text">حسابي</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+    </header>
+
+    <main class="container">
+        <section class="account-page">
+            <div style="text-align: right; margin-bottom: 20px;">
+                <button onclick="history.back()" class="action-btn-custom">
+                    <i class="fa-solid fa-arrow-right"></i> العودة
+                </button>
+            </div>
+            <h2>المعلومات الشخصية</h2>
+            <div class="account-info" id="accountInfo">
+                <!-- Info injected here -->
+            </div>
+            
+            <div style="text-align: center; margin-top: 25px;">
+                <button class="action-btn-custom logoutBtn">تسجيل الخروج</button>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+            if (!currentUser) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('accountInfo').innerHTML = `
+                <div class="info-row">
+                    <strong>الاسم:</strong>
+                    <span>${currentUser.name || 'مستخدم'}</span>
+                </div>
+                <div class="info-row">
+                    <strong>البريد الإلكتروني:</strong>
+                    <span>${currentUser.email || '-'}</span>
+                </div>
+                <div class="info-row">
+                    <strong>المدينة:</strong>
+                    <span>${currentUser.city || '-'}</span>
+                </div>
+                <div class="info-row">
+                    <strong>الفرع:</strong>
+                    <span>${currentUser.branch || '-'}</span>
+                </div>
+            `;
+            
+            document.querySelector('.account-page .logoutBtn').addEventListener('click', () => {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'landing.html';
+            });
+        });
+    </script>
+</body>
+</html>
